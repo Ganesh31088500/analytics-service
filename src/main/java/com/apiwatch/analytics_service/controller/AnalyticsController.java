@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import com.apiwatch.analytics_service.client.AvailabilityHeatmapResponse;
+import com.apiwatch.analytics_service.client.SlaComplianceResponse;
 import com.apiwatch.analytics_service.entity.AnalyticsResponse;
 import com.apiwatch.analytics_service.service.AnalyticsService;
 
@@ -32,6 +34,22 @@ public class AnalyticsController {
                 .status(HttpStatus.CREATED)
                 .body(analyticsService.generateAnalytics(
                         monitorId));
+
+    }
+    @GetMapping("/sla-compliance")
+    public ResponseEntity<List<SlaComplianceResponse>>
+    getSlaCompliance() {
+
+        return ResponseEntity.ok(
+                analyticsService.getSlaCompliance());
+
+    }
+    @GetMapping("/availability-heatmap")
+    public ResponseEntity<List<AvailabilityHeatmapResponse>>
+    getAvailabilityHeatmap() {
+
+        return ResponseEntity.ok(
+                analyticsService.getAvailabilityHeatmap());
 
     }
 

@@ -8,9 +8,11 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.apiwatch.analytics_service.client.AvailabilityHeatmapResponse;
 import com.apiwatch.analytics_service.client.ExecutionHistoryResponse;
 import com.apiwatch.analytics_service.client.MonitorResponse;
 import com.apiwatch.analytics_service.client.MonitorServiceClient;
+import com.apiwatch.analytics_service.client.SlaComplianceResponse;
 import com.apiwatch.analytics_service.entity.AnalyticsMapper;
 import com.apiwatch.analytics_service.entity.AnalyticsResponse;
 import com.apiwatch.analytics_service.entity.MonitorAnalytics;
@@ -50,7 +52,9 @@ public class AnalyticsServiceImpl
         /*
          * Verify Monitor Exists
          */
-        MonitorResponse monitor;
+        MonitorResponse monitor = null;
+        log.info("Monitor Response : {}", monitor);
+        log.info("API ID : {}", monitor.getApiId());
 
         try {
 
@@ -188,7 +192,14 @@ public class AnalyticsServiceImpl
 
         log.info("Analytics Generated Successfully.");
 
-        return analyticsMapper.toResponse(saved);
+        AnalyticsResponse response =
+                analyticsMapper.toResponse(saved);
+
+        response.setApiId(
+                monitor.getApiId()
+        );
+
+        return response;
 
     }
     @Override
@@ -254,5 +265,40 @@ public class AnalyticsServiceImpl
                 monitorId);
 
     }
+    @Override
+  public List<AvailabilityHeatmapResponse> getAvailabilityHeatmap() {
 
+        return monitorAnalyticsRepository.findAll()  //Cannot infer type argument(s) for <R> map(Function<? super T,? extends R>)
+                .stream()
+                .map(this::mapToAvailabilityResponse)
+                .toList();
+
+    }
+    private AvailabilityHeatmapResponse mapToAvailabilityResponse(
+            MonitorAnalytics analytics) {
+
+        return AvailabilityHeatmapResponse.builder()
+                .monitorId(analytics.getMonitorId()) //The method monitorId(UUID) is undefined for the type AvailabilityHeatmapResponse.AvailabilityHeatmapResponseBuilder
+                .availability(analytics.getAvailability())
+                .successfulExecutions(analytics.getSuccessfulExecutions())
+                .failedExecutions(analytics.getFailedExecutions())
+                .build();
+    }
+    @Override
+    public List<SlaComplianceResponse> getSlaCompliance() {
+
+        final double SLA_TARGET = 99.90;
+
+        return monitorAnalyticsRepository
+                .findAll()
+                .stream()
+                .map(a -> SlaComplianceResponse.builder()
+                        .monitorId(a.getMonitorId())
+                        .slaTarget(SLA_TARGET)
+                        .actualAvailability(a.getAvailability())
+                        .compliant(a.getAvailability() >= SLA_TARGET)
+                        .build())
+                .toList();
+
+    }
 }

@@ -21,7 +21,7 @@ public class AnalyticsResponse {
     private Double availability;
 
     private Double successRate;
-
+    private UUID apiId;
     private Double failureRate;
 
     private Long averageResponseTime;
