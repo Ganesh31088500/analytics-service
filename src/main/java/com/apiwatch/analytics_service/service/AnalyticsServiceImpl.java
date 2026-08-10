@@ -52,20 +52,11 @@ public class AnalyticsServiceImpl
         /*
          * Verify Monitor Exists
          */
-        MonitorResponse monitor = null;
+        MonitorResponse monitor = monitorServiceClient.getMonitor(monitorId);
         log.info("Monitor Response : {}", monitor);
         log.info("API ID : {}", monitor.getApiId());
 
-        try {
-
-            monitor = monitorServiceClient.getMonitor(monitorId);
-
-        } catch (Exception ex) {
-
-            throw new AnalyticsNotFoundException(
-                    "Monitor not found.");
-
-        }
+   
 
         /*
          * Get Execution History
